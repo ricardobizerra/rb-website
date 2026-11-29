@@ -15,7 +15,7 @@ Enforce disciplined, trunk-based branch management across `rb-website`. All codi
 
 ## The Golden Rules
 
-1. **Never edit, commit, or push directly on `main`** — with exactly one named exception: the emergency hotfix backport in Step 7. That exception is enumerated and is the only sanctioned exit to `main`.
+1. **Never edit, commit, or push directly on `main`.** `main` is strictly PR-only with zero bypasses; even emergency hotfixes (Step 7) must land via a fast PR to `main`.
 2. **Synchronize local `main`, then branch from it.** Never cut a topic branch directly from `origin/main` or `develop` (unless explicitly instructed by the user). Run `git fetch` + `git merge --ff-only` into local `main` first, then branch from local `main` (Step 3).
 3. **A topic branch must never track `main` or `develop`.** After creating a branch, verify that `<branch>@{upstream}` does not resolve. A branch tracking `origin/main` can be published to `main` by `git push` under `push.default=upstream`, by `git push origin HEAD:main`, or by any editor or tool that resolves upstreams.
 4. **Clean tree gate**: never switch branches with uncommitted *tracked* modifications. Untracked files are classified, not blocked (Step 2).
@@ -304,26 +304,26 @@ If `git merge --no-ff` encounters conflicts, **halt immediately**. Report the co
 
 ---
 
-## Step 7: Emergency Production Hotfix (Named Exception to Golden Rule 1)
+## Step 7: Emergency Production Hotfix (Fast PR to `main`)
 
-Golden Rule 1 forbids committing on `main`. **This is the single sanctioned exception**, and all three conditions must hold:
+Golden Rule 1 forbids committing or pushing directly on `main` (no admin bypasses). Emergency production hotfixes use a fast PR to `main` under these three conditions:
 
 1. The branch uses the canonical `fix/` prefix. Never invent `hotfix/`.
 2. The branch is cut from a release tag or deployed commit.
-3. The direct commit to `main` happens only **after** the hotfix branch is validated and merged.
+3. The fix lands on `main` via a fast PR (with a `[Fix] ...` title) once CI checks pass, followed by absorbing `main` back into `develop`.
 
 ```bash
 git fetch --tags
-git checkout -b fix/<topic> <release-tag-or-commit>
+git checkout --no-track -b fix/<topic> <release-tag-or-commit>
 # implement minimal fix, run validation, commit per Conventional Commits
-
-# Backport onto main:
-git checkout main
-git merge --ff-only origin/main
-git cherry-pick <commit-hash>
+git push -u origin fix/<topic>
+# open fast PR to main with title "[Fix] <concise description>" and merge once checks pass
 
 # Back-merge fix onto develop to keep integration in sync:
+git checkout main
+git merge --ff-only origin/main
 git checkout develop
+git pull --ff-only origin develop
 git merge --no-ff main
 git push origin develop
 ```
