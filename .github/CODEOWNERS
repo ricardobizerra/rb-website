@@ -1,0 +1,15 @@
+# Protected Verification Paths & Governance Files
+# Modifications to any path below are owned by @ricardobizerra.
+
+/.github/                     @ricardobizerra
+/.githooks/                   @ricardobizerra
+/scripts/                     @ricardobizerra
+/AGENTS.md                    @ricardobizerra
+/CLAUDE.md                    @ricardobizerra
+/GEMINI.md                    @ricardobizerra
+/CODING_STANDARDS.md          @ricardobizerra
+/.agents/skills/              @ricardobizerra
+/eslint.config.mjs            @ricardobizerra
+/tsconfig.json                @ricardobizerra
+/package.json                 @ricardobizerra
+/pnpm-lock.yaml               @ricardobizerra

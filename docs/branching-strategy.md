@@ -10,7 +10,7 @@ Do not restate procedure here. If a step needs changing, change the skill and li
 ## 1. Core Principles
 
 1. **Trunk-Based Development with an Intermediate Integration Lane (`develop`)**: `main` is the canonical trunk of production-ready code. All work runs on short-lived topic branches cut from `main`. Mature topics integrate into `develop` before promotion to `main`.
-2. **Never Commit or Push Directly to `main`**, with exactly one enumerated exception: the emergency hotfix backport ([`git-branching` Step 7](../.agents/skills/git-branching/SKILL.md#step-7-emergency-production-hotfix-named-exception-to-golden-rule-1)). `develop` is updated via `--no-ff` merge commits of mature topics (or via explicit user-requested direct commits on `develop`), followed by pushing `origin/develop`.
+2. **Never Commit or Push Directly to `main`**: `main` is strictly PR-only with zero bypasses; even emergency hotfixes ([`git-branching` Step 7](../.agents/skills/git-branching/SKILL.md#step-7-emergency-production-hotfix-fast-pr-to-main)) land via a fast PR to `main`. `develop` is updated via `--no-ff` merge commits of mature topics (or via explicit user-requested direct commits on `develop`), followed by pushing `origin/develop`.
 3. **Strict English & Kebab-Case**: branch names are lowercase, English, kebab-case (`<prefix>/<short-topic-description>`).
 4. **Clean Tree Discipline**: uncommitted tracked state never crosses a branch transition. Untracked files are classified rather than treated as blockers.
 5. **Merge-Based Upstream Synchronization (`git pull --no-rebase origin main`)**: synchronize topic branches with `main` via `git pull --no-rebase origin main` rather than rebasing, preserving published branch history. Force-pushing (`--force`, `--force-with-lease`) is forbidden across all branches.
@@ -73,3 +73,21 @@ See Steps 0 and 1 of [`.agents/skills/git-branching/SKILL.md`](../.agents/skills
 - **Cut from verified local `main`**: `git fetch origin main && git checkout main && git merge --ff-only origin/main && git checkout --no-track -b <prefix>/<slug> main`.
 - **Promote to `develop`**: upon user confirmation after topic validation and push, merge with `git merge --no-ff <prefix>/<slug>` and push `origin/develop`.
 - **Promote to `main`**: standard releases open a pull request from `develop` to `main`. Urgent fixes may open a PR directly from `fix/<slug>` to `main`, followed by absorbing `main` back into `develop` via `--no-ff`.
+
+---
+
+## 5. GitHub Rulesets & Enforcement
+
+Repository protection is enforced via three active GitHub Rulesets with no bypass actors:
+
+| Ruleset | Target | Enforced Rules |
+| :--- | :--- | :--- |
+| **`Protect main`** | Default branch (`main`) | Block deletion & force-push; require PR (`0` approvals for solo-maintainer workflow, dismiss stale reviews, require thread resolution, merge + squash only); strict up-to-date status checks (`Docs & Branch Gate`, `Code Quality (Format, Types, Lint)`, `Production Build`, `Validate Bracketed PR Title`) |
+| **`Protect develop`** | `refs/heads/develop` | Block deletion & force-push (allows direct `--no-ff` topic merges and pushes) |
+| **`Protect release tags`** | `refs/tags/v*` | Block deletion & non-fast-forward updates (allows new tag creation by `release-tag.yml`) |
+
+Companion repository governance files:
+
+- [`.github/CODEOWNERS`](../.github/CODEOWNERS) assigns `@ricardobizerra` to protected verification, CI, and governance paths.
+- [`.github/workflows/pr-title.yml`](../.github/workflows/pr-title.yml) enforces bracketed PR titles (`[<Type>] <description>`) on PRs targeting `main` and `develop` (exempting `dependabot[bot]`).
+- Repository merge settings allow **Merge** and **Squash** (Rebase disabled) and enable automatic deletion of merged head branches.
