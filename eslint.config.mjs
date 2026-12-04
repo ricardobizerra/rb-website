@@ -31,6 +31,8 @@ const eslintConfig = defineConfig([
     // Vendored agent skills and symlinks:
     '.agents/**',
     '.claude/**',
+    // Local git worktrees:
+    '.worktrees/**',
   ]),
 ]);
 
