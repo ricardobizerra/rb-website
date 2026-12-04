@@ -18,6 +18,7 @@ Use this page before searching the whole repository. It names the canonical path
 | `scripts/` | Repository maintenance scripts (`check-docs.py`, `git-branch-audit.mjs`, `release-tag.mjs`) |
 | `.github/` | Ownership (`CODEOWNERS`), Dependabot, and GitHub Actions (`ci.yml`, `pr-title.yml`, `release-tag.yml`) |
 | `.githooks/` | Versioned git hooks (`pre-commit` running `scripts/check-docs.py`) |
+| `.worktrees/` | Local-only (gitignored) linked Git worktrees for optional parallel topic development |
 | root | `AGENTS.md`, `CODING_STANDARDS.md`, `PRODUCT.md`, `DESIGN.md`, `GLOSSARY.md`, `skills-lock.json`, `next.config.js`, `components.json` |
 
 ## Canonical Component & Data Map

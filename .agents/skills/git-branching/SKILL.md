@@ -62,17 +62,19 @@ An unfinished git operation is not "a dirty tree". It is an in-progress state ma
 ```bash
 git rev-parse --abbrev-ref HEAD   # empty output means detached HEAD
 git status                        # first line names the operation, if any
-ls .git | grep -E '^(rebase-merge|rebase-apply|MERGE_HEAD|CHERRY_PICK_HEAD|REVERT_HEAD|BISECT_LOG)$'
+ls "$(git rev-parse --git-dir)" | grep -E '^(rebase-merge|rebase-apply|MERGE_HEAD|CHERRY_PICK_HEAD|REVERT_HEAD|BISECT_LOG)$'
 ```
+
+*(Using `git rev-parse --git-dir` resolves both `.git` in the primary checkout and the worktree-specific admin directory in linked worktrees where `.git` is a file.)*
 
 | Signal | Meaning |
 | :--- | :--- |
 | empty `git rev-parse --abbrev-ref HEAD` | Detached HEAD |
-| `.git/rebase-merge/` or `.git/rebase-apply/` | Rebase in progress |
-| `.git/MERGE_HEAD` | Merge in progress |
-| `.git/CHERRY_PICK_HEAD` | Cherry-pick in progress |
-| `.git/REVERT_HEAD` | Revert in progress |
-| `.git/BISECT_LOG` | Bisect in progress |
+| `<git-dir>/rebase-merge/` or `<git-dir>/rebase-apply/` | Rebase in progress |
+| `<git-dir>/MERGE_HEAD` | Merge in progress |
+| `<git-dir>/CHERRY_PICK_HEAD` | Cherry-pick in progress |
+| `<git-dir>/REVERT_HEAD` | Revert in progress |
+| `<git-dir>/BISECT_LOG` | Bisect in progress |
 
 ### Step 0.2: Halt With a State-Read Menu
 
@@ -216,6 +218,18 @@ git rev-parse --abbrev-ref <prefix>/<slug>@{upstream}   # MUST fail: no upstream
 ```
 
 The first must report no upstream configured. The second must print `base OK`. If either fails, stop and report.
+
+### Step 3.3: Optional — Linked Worktree for Parallel Development
+
+To work on a topic branch in parallel without disturbing the primary checkout, create a linked worktree under `.worktrees/<slug>` (gitignored and excluded from root-level Prettier, ESLint, and TypeScript):
+
+```bash
+git worktree add --no-track -b <prefix>/<slug> .worktrees/<slug> main
+cd .worktrees/<slug>
+pnpm install
+```
+
+Run the same Step 3.2 post-conditions inside `.worktrees/<slug>` to confirm no upstream is configured and `base OK`.
 
 ### Canonical Prefix Taxonomy
 
@@ -371,6 +385,10 @@ Generate the PR title and body **only** when the user explicitly requests a PR (
 ### Step 8.5: Post-Merge Cleanup
 
 ```bash
+# If the topic used a linked worktree, remove it before deleting the branch:
+git worktree remove .worktrees/<slug>
+git worktree prune
+
 git checkout main
 git merge --ff-only origin/main
 git checkout develop

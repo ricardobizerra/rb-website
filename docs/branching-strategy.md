@@ -71,6 +71,7 @@ See Steps 0 and 1 of [`.agents/skills/git-branching/SKILL.md`](../.agents/skills
 ## 4. Verified Base, `develop` Integration & Promotion to `main`
 
 - **Cut from verified local `main`**: `git fetch origin main && git checkout main && git merge --ff-only origin/main && git checkout --no-track -b <prefix>/<slug> main`.
+- **Optional parallel worktrees**: parallel topic development is supported via linked Git worktrees under `.worktrees/<slug>`, subject to the same verified-base, upstream-isolation, and canonical-prefix rules (see [Development Workflow](development.md#parallel-development-with-git-worktrees) and [`.agents/skills/git-branching/SKILL.md`](../.agents/skills/git-branching/SKILL.md)).
 - **Promote to `develop`**: upon user confirmation after topic validation and push, merge with `git merge --no-ff <prefix>/<slug>` and push `origin/develop`.
 - **Promote to `main`**: standard releases open a pull request from `develop` to `main`. Urgent fixes may open a PR directly from `fix/<slug>` to `main`, followed by absorbing `main` back into `develop` via `--no-ff`.
 
