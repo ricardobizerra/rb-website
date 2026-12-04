@@ -104,9 +104,18 @@ function BaseExperienceHistoryGroup<T extends ExperienceItem>({
         </div>
         <div className="flex w-full flex-col items-start gap-x-3 sm:flex-row sm:items-center sm:justify-between">
           <h3 className="text-base font-bold sm:text-lg">
-            {institutionData.fullName ?? institutionData.institution}
+            {institutionData.fullName ? (
+              <>
+                <span className="text-muted-foreground font-medium">
+                  {institutionData.institution}
+                </span>{' '}
+                {institutionData.fullName}
+              </>
+            ) : (
+              institutionData.institution
+            )}
           </h3>
-          <span className="text-muted-foreground text-xs font-medium sm:text-sm">
+          <span className="text-muted-foreground shrink-0 text-xs font-medium sm:text-sm">
             {groupDateText}
           </span>
         </div>

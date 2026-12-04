@@ -22,6 +22,7 @@ type WorkExperience = {
 const companies = {
   citi: {
     institution: 'CITi',
+    fullName: 'Centro Integrado de Tecnologia da Informação',
     color: 'green',
   },
   trackingTrade: {
@@ -115,6 +116,7 @@ type EducationExperience = {
 const universities = {
   senac: {
     institution: 'Senac',
+    fullName: 'Serviço Nacional de Aprendizagem Comercial',
     color: 'orange',
   },
   ufpe: {
