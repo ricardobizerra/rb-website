@@ -42,7 +42,7 @@ import MatplotlibIcon from 'devicons-react/icons/MatplotlibOriginal';
 import TensorflowIcon from 'devicons-react/icons/TensorflowOriginal';
 import MongoDBIcon from 'devicons-react/icons/MongodbOriginal';
 
-import { FileIcon, MoonIcon, SunIcon } from 'lucide-react';
+import { FileIcon, MonitorIcon, MoonIcon, SunIcon } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { svgFillForeground } from '@/lib/svg-utils';
 
@@ -56,6 +56,7 @@ const rawIcons = {
   senac: SenacIcon,
   // lucide-react
   file: FileIcon,
+  monitor: MonitorIcon,
   moon: MoonIcon,
   sun: SunIcon,
   // devicons-react

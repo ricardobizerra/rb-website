@@ -27,18 +27,21 @@ export function ThemeToggle() {
           checked={theme === 'light'}
           onClick={() => setTheme('light')}
         >
+          <Icons.sun aria-hidden="true" />
           Claro
         </DropdownMenuCheckboxItem>
         <DropdownMenuCheckboxItem
           checked={theme === 'dark'}
           onClick={() => setTheme('dark')}
         >
+          <Icons.moon aria-hidden="true" />
           Escuro
         </DropdownMenuCheckboxItem>
         <DropdownMenuCheckboxItem
           checked={theme === 'system'}
           onClick={() => setTheme('system')}
         >
+          <Icons.monitor aria-hidden="true" />
           Sistema
         </DropdownMenuCheckboxItem>
       </DropdownMenuContent>
