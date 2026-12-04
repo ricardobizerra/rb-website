@@ -13,7 +13,7 @@ The two-column summary row (`WorkExperienceCard` and `EducationExperienceCard`) 
 _Avoid_: Active status widgets, top cards
 
 **Institution (`companies` / `universities`)**:
-An employer or university entry in `src/data/portfolio.ts` keyed by a canonical ID (e.g., `citi`, `trackingTrade`, `ufpe`, `senac`) that binds a display name, an icon key in `Icons`, and a `ColorVariant`.
+An employer or university entry in `src/data/portfolio.ts` keyed by a canonical ID (e.g., `citi`, `trackingTrade`, `ufpe`, `senac`) that binds a short display name or abbreviation, an optional expanded full name, an icon key in `Icons`, and a `ColorVariant`.
 _Avoid_: Organization record, brand object
 
 **Experience Entry (`WorkExperience` / education item)**:
