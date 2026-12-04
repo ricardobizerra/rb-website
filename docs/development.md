@@ -26,6 +26,35 @@ git config core.hooksPath .githooks
 pnpm dev
 ```
 
+## Parallel Development with Git Worktrees
+
+Optional linked Git worktrees allow working on multiple topic branches in parallel without switching branches in the primary checkout. Place linked worktrees under `.worktrees/<slug>` at the repository root (already excluded from Git, Tailwind CSS, Prettier, ESLint, and TypeScript):
+
+1. Create a worktree from a verified-synchronized local `main` (never tracking `main` or `develop`):
+
+```bash
+git fetch origin main
+git checkout main
+git merge --ff-only origin/main
+git worktree add --no-track -b <prefix>/<slug> .worktrees/<slug> main
+```
+
+2. Install dependencies inside the new worktree (`pnpm`'s content-addressable store makes this fast; `core.hooksPath .githooks` is shared across worktrees automatically):
+
+```bash
+cd .worktrees/<slug>
+pnpm install
+```
+
+3. Remove and prune the worktree after its topic branch is merged:
+
+```bash
+git worktree remove .worktrees/<slug>
+git worktree prune
+```
+
+See [`.agents/skills/git-branching/SKILL.md`](../.agents/skills/git-branching/SKILL.md) for the full branching lifecycle, upstream-isolation assertions, and safety gates.
+
 ## Updating Portfolio Content
 
 1. **Add a technology**: register its key and display name in `src/data/languages.ts`, and add a matching icon key in `src/components/icons.tsx` (and `src/assets/` SVG if custom).
