@@ -4,6 +4,7 @@ import * as React from 'react';
 import {
   Card,
   CardContent,
+  CardDescription,
   CardFooter,
   CardHeader,
   CardTitle,
@@ -15,12 +16,14 @@ import {
   CarouselNext,
   CarouselPrevious,
 } from '@/components/ui/carousel';
+import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { githubProjects, ProjectCategory } from '@/data/projects';
 import { languages } from '@/data';
+import { svgFillWhite } from '@/lib/svg-utils';
 import Image from 'next/image';
-import { ExternalLink, User } from 'lucide-react';
+import { ExternalLink, User, Users } from 'lucide-react';
 import { Icons } from './icons';
 import { TechBadge } from './tech-badge';
 
@@ -50,11 +53,32 @@ type ProjectCardProps = {
 function ProjectImage({
   title,
   imageUrl,
+  technologies,
 }: {
   title: ProjectCardProps['project']['title'];
   imageUrl: ProjectCardProps['project']['imageUrl'];
+  technologies: ProjectCardProps['project']['technologies'];
 }) {
-  if (!imageUrl) return <></>;
+  if (!imageUrl) {
+    return (
+      <div
+        aria-hidden="true"
+        className="bg-primary/5 border-border/50 flex h-36 w-full items-center justify-center gap-3 border-b px-4"
+      >
+        {technologies.slice(0, 3).map((tech) => {
+          const TechIcon = Icons[tech];
+          return (
+            <div
+              key={tech}
+              className="bg-card/80 border-border/60 rounded-lg border p-2.5 shadow-xs"
+            >
+              <TechIcon className="size-6" />
+            </div>
+          );
+        })}
+      </div>
+    );
+  }
 
   return (
     <div className="relative h-36 w-full">
@@ -62,7 +86,8 @@ function ProjectImage({
         src={imageUrl}
         alt={title}
         fill
-        className="rounded-t-lg object-cover"
+        sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+        className="object-cover"
       />
     </div>
   );
@@ -73,19 +98,16 @@ function ProjectTypeBadge({
 }: {
   projectType: ProjectCardProps['project']['projectType'];
 }) {
+  const isGroup = projectType === 'group';
+
   return (
-    <div className="flex w-full items-center gap-1 rounded-none text-xs font-semibold capitalize">
-      {projectType === 'group' ? (
-        <div className="flex items-center">
-          <User className="h-3.5 w-3.5" />
-          <User className="-ml-1.75 h-3.5 w-3.5" />
-          <User className="-ml-1.75 h-3.5 w-3.5" />
-        </div>
-      ) : (
-        <User className="h-3.5 w-3.5" />
-      )}
-      {projectType === 'group' ? 'Em Grupo' : 'Individual'}
-    </div>
+    <Badge
+      variant="outline"
+      className="bg-muted/50 text-muted-foreground w-fit font-medium"
+    >
+      {isGroup ? <Users aria-hidden="true" /> : <User aria-hidden="true" />}
+      {isGroup ? 'Em Grupo' : 'Individual'}
+    </Badge>
   );
 }
 
@@ -125,7 +147,7 @@ function ProjectGithubLinks({
           className="flex-1"
         >
           <a href={link.url} target="_blank" rel="noopener noreferrer">
-            <Icons.github width={20} height={20} />
+            <Icons.github data-icon="inline-start" className={svgFillWhite} />
             {link.label}
           </a>
         </Button>
@@ -145,7 +167,7 @@ function ProjectLiveUrl({
     <Button size="sm" asChild className="flex-1">
       <a href={liveUrl} target="_blank" rel="noopener noreferrer">
         Ver projeto
-        <ExternalLink className="h-4 w-4" />
+        <ExternalLink data-icon="inline-end" />
       </a>
     </Button>
   );
@@ -153,25 +175,27 @@ function ProjectLiveUrl({
 
 function ProjectCard({ project }: ProjectCardProps) {
   return (
-    <Card className="h-full gap-0 overflow-hidden">
-      <ProjectImage title={project.title} imageUrl={project.imageUrl} />
+    <Card className="flex h-full flex-col gap-0 overflow-hidden">
+      <ProjectImage
+        title={project.title}
+        imageUrl={project.imageUrl}
+        technologies={project.technologies}
+      />
 
-      <CardContent className="flex flex-col gap-4 p-4 pt-4 sm:p-6 sm:pt-6">
-        <CardHeader className="p-0">
-          <ProjectTypeBadge projectType={project.projectType} />
-          <CardTitle className="text-base sm:text-lg">
-            {project.title}
-          </CardTitle>
-          <p className="text-muted-foreground text-sm">{project.description}</p>
-        </CardHeader>
+      <CardHeader className="gap-1.5 px-4 pt-4 sm:px-6 sm:pt-6">
+        <ProjectTypeBadge projectType={project.projectType} />
+        <CardTitle className="text-base sm:text-lg">{project.title}</CardTitle>
+        <CardDescription>{project.description}</CardDescription>
+      </CardHeader>
 
+      <CardContent className="flex-1 px-4 pt-4 sm:px-6">
         <ProjectTechList technologies={project.technologies} />
-
-        <CardFooter className="flex w-full flex-wrap gap-2 px-0">
-          <ProjectGithubLinks githubLinks={project.githubLinks} />
-          <ProjectLiveUrl liveUrl={project.liveUrl} />
-        </CardFooter>
       </CardContent>
+
+      <CardFooter className="mt-auto flex w-full flex-wrap gap-2 px-4 pt-4 pb-4 sm:px-6 sm:pb-6">
+        <ProjectGithubLinks githubLinks={project.githubLinks} />
+        <ProjectLiveUrl liveUrl={project.liveUrl} />
+      </CardFooter>
     </Card>
   );
 }
@@ -185,7 +209,7 @@ function ProjectsCarousel({
     return (
       <div className="py-12 text-center">
         <p className="text-muted-foreground">
-          No projects found in this category.
+          Nenhum projeto encontrado nesta categoria.
         </p>
       </div>
     );
@@ -208,8 +232,16 @@ function ProjectsCarousel({
           </CarouselItem>
         ))}
       </CarouselContent>
-      <CarouselPrevious />
-      <CarouselNext />
+      <div className="mt-4 flex items-center justify-center gap-3">
+        <CarouselPrevious
+          className="static translate-y-0"
+          aria-label="Projeto anterior"
+        />
+        <CarouselNext
+          className="static translate-y-0"
+          aria-label="Próximo projeto"
+        />
+      </div>
     </Carousel>
   );
 }
